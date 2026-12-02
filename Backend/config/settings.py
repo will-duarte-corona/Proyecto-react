@@ -28,6 +28,8 @@ if railway_domain:
     ALLOWED_HOSTS.append(railway_domain)
 if not DEBUG and not ALLOWED_HOSTS:
     raise ImproperlyConfigured("Configura DJANGO_ALLOWED_HOSTS para producción.")
+if not DEBUG:
+    ALLOWED_HOSTS.append("healthcheck.railway.app")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
