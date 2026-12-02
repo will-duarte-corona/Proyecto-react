@@ -1,0 +1,465 @@
+.panelFaltas {
+  width: min(100%, 620px);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  color: #1d2b22;
+}
+
+.fondoAvisoPendientes {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(22, 33, 25, 0.32);
+}
+
+.modalAvisoPendientes {
+  width: min(100%, 390px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 14px 18px 20px;
+  color: #26372c;
+  border: 1px solid #e0e8e0;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 18px 50px rgba(20, 35, 25, 0.2);
+}
+
+.modalAvisoPendientes p {
+  flex: 1;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.botonVerPendientes {
+  padding: 7px 12px;
+  color: #fff;
+  border: 0;
+  border-radius: 8px;
+  background: #315d48;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.botonVerPendientes:hover {
+  background: #264b39;
+}
+
+.botonCerrarAvisoPendientes {
+  display: grid;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  padding: 0;
+  color: #68766d;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.botonCerrarAvisoPendientes:hover {
+  background: #edf2ed;
+}
+
+.selectorUsuarioFaltas {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 19px;
+  font-weight: 650;
+}
+
+.selectorUsuarioFaltas select {
+  max-width: 100%;
+  color: #000000;
+  font: inherit;
+  font-size: 19px;
+  cursor: pointer;
+  background-color: transparent;
+  padding-left: 0px;
+}
+
+.selectorUsuarioFaltas select:focus {
+  border: none;
+  outline: none;
+}
+
+.encabezadoFaltas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+
+.selectorUsuarioFaltas {
+  flex: 1 1 auto;
+}
+
+.botonMesFaltas {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 6px 0 6px 8px;
+  color: #315d48;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  text-transform: capitalize;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.botonMesFaltas:hover {
+  text-decoration: underline;
+}
+
+.avisoMesArchivado {
+  margin: -12px 0 0;
+  color: #718176;
+  font-size: 13px;
+}
+
+.formularioFalta {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.etiquetaNuevaFalta {
+  color: #35453b;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.accionesFormularioFalta {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.accionesFormularioFalta input[type="text"] {
+  min-width: 0;
+  height: 48px;
+  flex: 1;
+  padding: 0 14px;
+  color: #202c24;
+  border: 1px solid #dfe5df;
+  border-radius: 10px;
+  outline: none;
+  background: #fff;
+  font: inherit;
+  font-size: 16px;
+}
+
+.accionesFormularioFalta input[type="text"]:focus {
+  border-color: #638b72;
+  box-shadow: 0 0 0 3px rgba(99, 139, 114, 0.13);
+}
+
+.botonFotoFalta,
+.botonCrearFalta {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  flex: 0 0 48px;
+  place-items: center;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.botonFotoFalta {
+  color: #000000;
+  border: 1px solid #d9e3da;
+  background: #fff;
+}
+
+.botonFotoFalta:hover {
+  background: #f1f6f1;
+}
+
+.botonCrearFalta {
+  color: #000000;
+  background: #0dff00;
+}
+
+.botonCrearFalta:hover:not(:disabled) {
+  background: #264b39;
+}
+
+.botonCrearFalta:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.entradaFotoOculta {
+  display: none;
+}
+
+.fotoPendiente {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 6px 9px 6px 6px;
+  color: #526258;
+  border: 1px solid #e3e9e3;
+  border-radius: 9px;
+  background: #fff;
+  font-size: 12px;
+}
+
+.fotoPendiente img {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.fotoPendiente span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fotoPendiente button {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  color: #68766d;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.fotoPendiente button:hover {
+  background: #edf2ed;
+}
+
+.errorFaltas {
+  margin: 0;
+  color: #a53535;
+  font-size: 13px;
+}
+
+.pestanasFaltas {
+  display: flex;
+  gap: 6px;
+  border-bottom: 1px solid #d7e3d8;
+}
+
+.pestanaFalta {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1;
+  padding: 9px 12px;
+  color: #607066;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.pestanaFalta:hover {
+  color: #315d48;
+  background: rgba(255, 255, 255, 0.36);
+}
+
+.pestanaFalta.pestanaActiva {
+  color: #315d48;
+  border-bottom-color: #4c805f;
+}
+
+.contadorPestana {
+  min-width: 23px;
+  height: 23px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0 5px;
+  box-sizing: border-box;
+  color: #52675a;
+  border-radius: 999px;
+  background: #e7eee8;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.listaFaltas {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.elementoFalta {
+  overflow: hidden;
+  border: 1px solid #dfe7df;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.resumenFalta {
+  width: 100%;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  color: #27382d;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.resumenFalta > span {
+  flex: 1;
+}
+
+.resumenFalta:hover {
+  background: #f8faf8;
+}
+
+.flechaFalta {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: #63806d;
+  transition: transform 150ms ease;
+}
+
+.flechaAbierta {
+  transform: rotate(180deg);
+}
+
+.detalleFalta {
+  padding: 14px 16px 16px;
+  border-top: 1px solid #edf1ed;
+}
+
+.detalleFalta p {
+  margin: 0 0 8px;
+  color: #526258;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.detalleFalta time {
+  display: block;
+  margin-top: 10px;
+  color: #87938a;
+  font-size: 12px;
+}
+
+.fotoFalta {
+  display: block;
+  max-width: min(100%, 280px);
+  max-height: 220px;
+  margin-top: 12px;
+  border-radius: 9px;
+  object-fit: cover;
+}
+
+.botonAceptarFalta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 14px;
+  padding: 9px 13px;
+  color: #fff;
+  border: 0;
+  border-radius: 9px;
+  background: #315d48;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.accionesDecisionFalta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.accionesDecisionFalta .botonAceptarFalta {
+  margin-top: 0;
+}
+
+.botonRechazarFalta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 13px;
+  color: #8d3434;
+  border: 1px solid #e6caca;
+  border-radius: 9px;
+  background: #fff7f7;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.botonRechazarFalta:hover:not(:disabled) {
+  background: #f9eaea;
+}
+
+.botonRechazarFalta:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.botonAceptarFalta:hover {
+  background: #264b39;
+}
+
+.detalleFalta .mensajeAceptacion {
+  margin: 14px 0 0;
+  color: #53745d;
+  font-weight: 600;
+}
+
+.listaFaltasVacia {
+  margin: 0;
+  padding: 17px 4px;
+  color: #78867d;
+  font-size: 14px;
+}
+
+@media (max-width: 420px) {
+  .accionesFormularioFalta {
+    gap: 6px;
+  }
+
+  .botonFotoFalta,
+  .botonCrearFalta {
+    width: 42px;
+    height: 42px;
+    flex-basis: 42px;
+  }
+}

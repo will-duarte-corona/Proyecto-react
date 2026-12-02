@@ -1,0 +1,15 @@
+.ContenedorHomePage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 28px 18px 40px;
+  box-sizing: border-box;
+}
+.ContenedorFaltas {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: min(100%, 620px);
+}

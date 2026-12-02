@@ -1,0 +1,94 @@
+.paginaUsuariosBloqueados {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: 32px 18px;
+  box-sizing: border-box;
+}
+
+.panelUsuariosBloqueados {
+  width: min(100%, 620px);
+  padding: 22px;
+  border: 1px solid #dfe7df;
+  border-radius: 14px;
+  background: #fff;
+  color: #27382d;
+}
+
+.panelUsuariosBloqueados h1 {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+
+.panelUsuariosBloqueados > p {
+  margin: 0 0 18px;
+  color: #718176;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.listaUsuariosBloqueados {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.listaUsuariosBloqueados li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #e8eee8;
+  border-radius: 10px;
+}
+
+.listaUsuariosBloqueados li span {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.listaUsuariosBloqueados small,
+.estadoUsuariosBloqueados {
+  color: #718176;
+  font-size: 13px;
+}
+
+.listaUsuariosBloqueados button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: 0 0 auto;
+  padding: 8px 11px;
+  color: #fff;
+  border: 0;
+  border-radius: 8px;
+  background: #315d48;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.listaUsuariosBloqueados button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.errorUsuariosBloqueados {
+  color: #a53535 !important;
+}
+
+@media (max-width: 420px) {
+  .listaUsuariosBloqueados li {
+    align-items: flex-start;
+  }
+
+  .listaUsuariosBloqueados button {
+    font-size: 12px;
+  }
+}

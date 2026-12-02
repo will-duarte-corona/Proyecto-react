@@ -1,0 +1,17 @@
+ul,
+ol {
+  padding: 0 2em;
+}
+
+ul {
+  list-style-type: none;
+}
+
+li p {
+  margin: 0.3em 0;
+}
+
+h2 {
+  margin-bottom: none;
+  padding-bottom: none;
+}
