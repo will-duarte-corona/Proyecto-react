@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 
-import { TiChevronLeftOutline, TiChevronRightOutline } from "react-icons/ti";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import "./Carrusel.css";
 
 export function Carrusel({ children }) {
@@ -15,7 +15,7 @@ export function Carrusel({ children }) {
       <div className="carousel">
         {active > 0 && (
           <button className="nav left" onClick={() => setActive((i) => i - 1)}>
-            <TiChevronLeftOutline />
+            <ChevronLeft />
           </button>
         )}
         {React.Children.map(children, (child, i) => (
@@ -36,7 +36,7 @@ export function Carrusel({ children }) {
         ))}
         {active < count - 1 && (
           <button className="nav right" onClick={() => setActive((i) => i + 1)}>
-            <TiChevronRightOutline />
+            <ChevronRight />
           </button>
         )}
       </div>
