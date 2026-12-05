@@ -74,6 +74,22 @@ def actualizar_falta(falta_id, actualizar):
     return None
 
 
+def eliminar_falta_pendiente(falta_id, usuario):
+    with _LOCK:
+        faltas = _leer_archivo()
+        for indice, falta in enumerate(faltas):
+            if falta.get("id") != str(falta_id):
+                continue
+            if falta.get("creadaPor") != usuario:
+                return "no_autorizada", falta
+            if falta.get("estado") != "pendiente" or falta.get("rechazadaPor"):
+                return "no_pendiente", falta
+            del faltas[indice]
+            _escribir_archivo(faltas)
+            return "eliminada", falta
+    return "no_encontrada", None
+
+
 def registrar_rechazo(falta_id, usuario):
     with _LOCK:
         faltas = _leer_archivo()

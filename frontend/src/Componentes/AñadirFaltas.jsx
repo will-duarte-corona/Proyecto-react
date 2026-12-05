@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Camera, Check, ChevronDown, X } from "lucide-react";
-import { aceptarFaltaApi, crearFaltaApi, obtenerFaltas, rechazarFaltaApi } from "../auth";
+import { aceptarFaltaApi, crearFaltaApi, eliminarFaltaApi, obtenerFaltas, rechazarFaltaApi } from "../auth";
 import "./AñadirFaltas.css";
 
 const nombresUsuarios = ["Sergio", "Paula", "Will"];
@@ -51,16 +51,19 @@ function cargarImagenReducida(archivo) {
 export function AñadirFaltas({
   usuario,
   usuarioAutenticado,
+  avisoPendientesCerrado,
+  onCerrarAvisoPendientes,
   onCambiarUsuario,
 }) {
   const [conceptoFalta, setConceptoFalta] = useState("");
   const [faltas, setFaltas] = useState([]);
+  const [faltasParaAviso, setFaltasParaAviso] = useState([]);
   const [fotoPendiente, setFotoPendiente] = useState(null);
   const [pestanaActiva, setPestanaActiva] = useState("confirmadas");
   const [faltaAbierta, setFaltaAbierta] = useState(null);
-  const [avisoPendientesCerrado, setAvisoPendientesCerrado] = useState("");
   const [error, setError] = useState("");
   const [cargando, setCargando] = useState(true);
+  const [cargandoAvisos, setCargandoAvisos] = useState(true);
   const [guardando, setGuardando] = useState(false);
   const entradaFoto = useRef(null);
   const [ahora, setAhora] = useState(() => new Date());
@@ -90,6 +93,23 @@ export function AñadirFaltas({
       activa = false;
     };
   }, [usuario]);
+
+  useEffect(() => {
+    let activa = true;
+    obtenerFaltas()
+      .then((lista) => {
+        if (activa) setFaltasParaAviso(lista);
+      })
+      .catch((fallo) => {
+        if (activa) setError(fallo.message || "No se pudieron cargar las faltas pendientes.");
+      })
+      .finally(() => {
+        if (activa) setCargandoAvisos(false);
+      });
+    return () => {
+      activa = false;
+    };
+  }, []);
 
   useEffect(() => {
     const temporizador = window.setInterval(() => {
@@ -126,6 +146,7 @@ export function AñadirFaltas({
         foto: fotoPendiente,
       });
       setFaltas((actuales) => [nueva, ...actuales]);
+      setFaltasParaAviso((actuales) => [nueva, ...actuales]);
       setConceptoFalta("");
       setFotoPendiente(null);
       setPestanaActiva("pendientes");
@@ -146,6 +167,9 @@ export function AñadirFaltas({
       setFaltas((actuales) =>
         actuales.map((falta) => (falta.id === id ? actualizada : falta)),
       );
+      setFaltasParaAviso((actuales) =>
+        actuales.map((falta) => (falta.id === id ? actualizada : falta)),
+      );
       if (actualizada.estado === "confirmada") {
         setPestanaActiva("confirmadas");
         setFaltaAbierta(id);
@@ -164,14 +188,33 @@ export function AñadirFaltas({
       const resultado = await rechazarFaltaApi(id);
       if (resultado.eliminada) {
         setFaltas((actuales) => actuales.filter((falta) => falta.id !== id));
+        setFaltasParaAviso((actuales) => actuales.filter((falta) => falta.id !== id));
         setFaltaAbierta(null);
       } else {
         setFaltas((actuales) =>
           actuales.map((falta) => (falta.id === id ? resultado : falta)),
         );
+        setFaltasParaAviso((actuales) =>
+          actuales.map((falta) => (falta.id === id ? resultado : falta)),
+        );
       }
     } catch (fallo) {
       setError(fallo.message || "No se pudo rechazar la falta.");
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  async function eliminarFalta(id) {
+    setGuardando(true);
+    setError("");
+    try {
+      await eliminarFaltaApi(id);
+      setFaltas((actuales) => actuales.filter((falta) => falta.id !== id));
+      setFaltasParaAviso((actuales) => actuales.filter((falta) => falta.id !== id));
+      setFaltaAbierta(null);
+    } catch (fallo) {
+      setError(fallo.message || "No se pudo eliminar la falta.");
     } finally {
       setGuardando(false);
     }
@@ -200,14 +243,18 @@ export function AñadirFaltas({
   const pendientes = faltasDelMes.filter(
     (falta) => falta.estado === "pendiente",
   );
-  const pendientesDeOtros = pendientes.filter(
-    (falta) => falta.creadaPor !== usuarioAutenticado,
-  );
-  const claveAvisoPendientes = `${usuario}:${claveMesSeleccionado}:${pendientesDeOtros
-    .map((falta) => falta.id)
-    .sort()
-    .join(",")}`;
-  const mostrarAvisoPendientes = !cargando && pendientesDeOtros.length > 0 && avisoPendientesCerrado !== claveAvisoPendientes;
+  const pendientesDeOtros = faltasParaAviso.filter(
+    (falta) => falta.estado === "pendiente" && falta.creadaPor !== usuarioAutenticado,
+  ).filter((falta) => {
+    if (!falta.creadaEn) return false;
+    const fechaFalta = new Date(falta.creadaEn);
+    return !Number.isNaN(fechaFalta.getTime()) && claveDelMes(fechaFalta) === claveMesActual;
+  });
+  const usuariosConPendientes = [...new Set(
+    pendientesDeOtros.map((falta) => falta.usuario),
+  )];
+  const mostrarAvisoPendientes =
+    !cargandoAvisos && pendientesDeOtros.length > 0 && !avisoPendientesCerrado;
   const faltasVisibles =
     pestanaActiva === "confirmadas" ? confirmadas : pendientes;
 
@@ -222,22 +269,29 @@ export function AñadirFaltas({
             role="dialog"
           >
             <p id="tituloAvisoPendientes">
-              <strong>{usuario}</strong> tiene faltas pendientes
+              Hay faltas pendientes de estos usuarios:
             </p>
-            <button
-              className="botonVerPendientes"
-              onClick={() => {
-                setAvisoPendientesCerrado(claveAvisoPendientes);
-                setPestanaActiva("pendientes");
-              }}
-              type="button"
-            >
-              Ver
-            </button>
+            <ul className="listaUsuariosPendientes">
+              {usuariosConPendientes.map((nombreUsuario) => (
+                <li key={nombreUsuario}>
+                  <button
+                    className="botonVerPendientes"
+                    onClick={() => {
+                      onCerrarAvisoPendientes();
+                      onCambiarUsuario(nombreUsuario);
+                      setPestanaActiva("pendientes");
+                    }}
+                    type="button"
+                  >
+                    {nombreUsuario}
+                  </button>
+                </li>
+              ))}
+            </ul>
             <button
               aria-label="Cerrar aviso de faltas pendientes"
               className="botonCerrarAvisoPendientes"
-              onClick={() => setAvisoPendientesCerrado(claveAvisoPendientes)}
+              onClick={onCerrarAvisoPendientes}
               type="button"
             >
               <X size={16} aria-hidden="true" />
@@ -376,24 +430,42 @@ export function AñadirFaltas({
             const yaAcepto = aceptadaPor.includes(usuarioAutenticado);
             const rechazadaPor = falta.rechazadaPor ?? [];
             const yaRechazo = rechazadaPor.includes(usuarioAutenticado);
+            const puedeEliminar =
+              falta.estado === "pendiente" &&
+              falta.creadaPor === usuarioAutenticado &&
+              rechazadaPor.length === 0;
             return (
               <article className="elementoFalta" key={falta.id}>
-                <button
-                  aria-controls={`detalle-falta-${falta.id}`}
-                  aria-expanded={expandida}
-                  className="resumenFalta"
-                  onClick={() => setFaltaAbierta(expandida ? null : falta.id)}
-                  type="button"
-                >
-                  <span>{falta.concepto}</span>
-                  <ChevronDown
-                    className={
-                      expandida ? "flechaFalta flechaAbierta" : "flechaFalta"
-                    }
-                    size={19}
-                    aria-hidden="true"
-                  />
-                </button>
+                <div className="filaResumenFalta">
+                  <button
+                    aria-controls={`detalle-falta-${falta.id}`}
+                    aria-expanded={expandida}
+                    className="resumenFalta"
+                    onClick={() => setFaltaAbierta(expandida ? null : falta.id)}
+                    type="button"
+                  >
+                    <span>{falta.concepto}</span>
+                    <ChevronDown
+                      className={
+                        expandida ? "flechaFalta flechaAbierta" : "flechaFalta"
+                      }
+                      size={19}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  {puedeEliminar && (
+                    <button
+                      aria-label="Eliminar esta falta"
+                      className="botonEliminarFalta"
+                      disabled={guardando}
+                      onClick={() => eliminarFalta(falta.id)}
+                      title="Eliminar falta"
+                      type="button"
+                    >
+                      <X size={18} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
                 {expandida && (
                   <div
                     className="detalleFalta"

@@ -28,6 +28,29 @@ class FotoSerializer(serializers.Serializer):
     url = serializers.CharField(max_length=5_000_000)
 
 
+class PushSubscriptionSerializer(serializers.Serializer):
+    endpoint = serializers.URLField(max_length=2048)
+    keys = serializers.DictField(child=serializers.CharField(max_length=255))
+
+    def validate_keys(self, value):
+        if not value.get("p256dh") or not value.get("auth"):
+            raise serializers.ValidationError("La suscripción no incluye sus claves de cifrado.")
+        return {"p256dh": value["p256dh"], "auth": value["auth"]}
+
+
+class PushEndpointSerializer(serializers.Serializer):
+    endpoint = serializers.URLField(max_length=2048)
+
+
+class ProductoCompraSerializer(serializers.Serializer):
+    nombre = serializers.CharField(max_length=160, trim_whitespace=True)
+
+    def validate_nombre(self, value):
+        if not value:
+            raise serializers.ValidationError("Escribe el nombre del producto.")
+        return value
+
+
 class CrearFaltaSerializer(serializers.Serializer):
     usuario = serializers.ChoiceField(choices=PERSONAS_HOGAR)
     concepto = serializers.CharField(max_length=1000, trim_whitespace=True)

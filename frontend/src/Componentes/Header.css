@@ -73,14 +73,22 @@
 
 .rejillaNavegacion {
   width: min(calc(100% - 36px), 560px);
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  display: flex;
+  align-items: stretch;
   gap: 10px;
   margin-top: 6px;
+  padding: 0 2px 6px;
+  box-sizing: border-box;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
 }
 
 .enlaceCabecero {
+  min-width: 116px;
   min-height: 54px;
+  flex: 0 0 auto;
   display: grid;
   place-items: center;
   padding: 10px;
@@ -93,6 +101,8 @@
   font-size: 14px;
   font-weight: 650;
   text-align: center;
+  white-space: nowrap;
+  scroll-snap-align: start;
   transition:
     opacity 140ms ease,
     background 140ms ease,
@@ -122,6 +132,50 @@
   display: flex;
   align-items: center;
   gap: 14px;
+}
+
+.menuUsuario {
+  position: relative;
+}
+
+.botonMenuUsuario {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  color: #46564b;
+  border: 1px solid #e1e7e1;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(24, 37, 30, 0.12);
+  cursor: pointer;
+}
+
+.botonMenuUsuario:hover {
+  border-color: #cbd8ce;
+  background: #f5f8f5;
+}
+
+.botonMenuUsuario:focus-visible,
+.botonCerrarSesion:focus-visible {
+  outline: 3px solid rgba(49, 93, 72, 0.25);
+  outline-offset: 2px;
+}
+
+.opcionesMenuUsuario {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 5;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #e1e7e1;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(24, 37, 30, 0.16);
 }
 
 .saludoUsuario {

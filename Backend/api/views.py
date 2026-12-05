@@ -1,5 +1,6 @@
 from uuid import uuid4
 
+from django.conf import settings
 from django.contrib.auth import authenticate, get_user_model
 from django.utils import timezone
 from rest_framework import status
@@ -9,9 +10,9 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import IntentosAcceso
-from .serializers import CrearContrasenaSerializer, CrearFaltaSerializer, CredencialesSerializer, USUARIOS_PERMITIDOS
-from .storage import ArchivoFaltasError, actualizar_falta, agregar_falta, listar_faltas, registrar_rechazo
+from .models import IntentosAcceso, ProductoCompra, PushSubscription
+from .serializers import CrearContrasenaSerializer, CrearFaltaSerializer, CredencialesSerializer, ProductoCompraSerializer, PushEndpointSerializer, PushSubscriptionSerializer, USUARIOS_PERMITIDOS
+from .storage import ArchivoFaltasError, actualizar_falta, agregar_falta, eliminar_falta_pendiente, listar_faltas, registrar_rechazo
 
 User = get_user_model()
 
@@ -131,6 +132,67 @@ class LogoutView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+class PushPublicKeyView(APIView):
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def get(self, request):
+        if not settings.VAPID_PUBLIC_KEY or not settings.VAPID_PRIVATE_KEY:
+            return Response({"detail": "Las notificaciones todavía no están configuradas."}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        return Response({"publicKey": settings.VAPID_PUBLIC_KEY})
+
+
+class PushSubscriptionView(APIView):
+    def post(self, request):
+        serializer = PushSubscriptionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        endpoint = serializer.validated_data["endpoint"]
+        keys = serializer.validated_data["keys"]
+        PushSubscription.objects.update_or_create(
+            endpoint=endpoint,
+            defaults={"usuario": request.user, "p256dh": keys["p256dh"], "auth": keys["auth"]},
+        )
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    def delete(self, request):
+        serializer = PushEndpointSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        PushSubscription.objects.filter(
+            usuario=request.user,
+            endpoint=serializer.validated_data["endpoint"],
+        ).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class ListaCompraView(APIView):
+    def get(self, request):
+        productos = ProductoCompra.objects.select_related("creado_por").all()
+        return Response([
+            {"id": producto.id, "nombre": producto.nombre, "creadoPor": producto.creado_por.username}
+            for producto in productos
+        ])
+
+    def post(self, request):
+        serializer = ProductoCompraSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        producto = ProductoCompra.objects.create(
+            nombre=serializer.validated_data["nombre"],
+            creado_por=request.user,
+        )
+        return Response(
+            {"id": producto.id, "nombre": producto.nombre, "creadoPor": request.user.username},
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class ProductoCompraView(APIView):
+    def delete(self, request, producto_id):
+        eliminado, _ = ProductoCompra.objects.filter(id=producto_id).delete()
+        if not eliminado:
+            return Response({"detail": "No se encontró el producto."}, status=status.HTTP_404_NOT_FOUND)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
 class FaltasView(APIView):
     def get(self, request):
         usuario = request.query_params.get("usuario")
@@ -163,7 +225,30 @@ class FaltasView(APIView):
             falta = agregar_falta(nueva_falta)
         except ArchivoFaltasError as error:
             raise ErrorArchivoAPI() from error
+        try:
+            from .push import enviar_aviso_falta
+
+            enviar_aviso_falta(falta)
+        except Exception:
+            import logging
+
+            logging.getLogger(__name__).exception("No se pudieron enviar las notificaciones push de la falta.")
         return Response(falta, status=status.HTTP_201_CREATED)
+
+
+class EliminarFaltaView(APIView):
+    def delete(self, request, falta_id):
+        try:
+            resultado, _ = eliminar_falta_pendiente(falta_id, request.user.username)
+        except ArchivoFaltasError as error:
+            raise ErrorArchivoAPI() from error
+        if resultado == "no_encontrada":
+            return Response({"detail": "No se encontró la falta."}, status=status.HTTP_404_NOT_FOUND)
+        if resultado == "no_autorizada":
+            raise PermissionDenied("Solo quien creó esta falta puede eliminarla.")
+        if resultado == "no_pendiente":
+            raise ValidationError({"detail": "Ya no se puede eliminar una falta confirmada o rechazada."})
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class AceptarFaltaView(APIView):

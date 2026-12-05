@@ -128,7 +128,7 @@ export function LoginPage({ onLogin, onCreatePassword }) {
                 modo === "crear" ? "new-password" : "current-password"
               }
               id="password"
-              inputMode={modo === "crear" ? "numeric" : undefined}
+              inputMode={modo === "crear" || !esAdmin ? "numeric" : undefined}
               maxLength={modo === "crear" ? 6 : undefined}
               name="password"
               onChange={(event) =>

@@ -14,6 +14,9 @@ if not SECRET_KEY:
 
 APP_DATA_DIR = Path(os.environ.get("APP_DATA_DIR", BASE_DIR / "data"))
 APP_DATA_DIR.mkdir(parents=True, exist_ok=True)
+VAPID_PUBLIC_KEY = os.environ.get("VAPID_PUBLIC_KEY", "").strip()
+VAPID_PRIVATE_KEY = os.environ.get("VAPID_PRIVATE_KEY", "").strip()
+VAPID_CLAIMS_SUB = os.environ.get("VAPID_CLAIMS_SUB", "mailto:admin@example.com").strip()
 
 ALLOWED_HOSTS = [
     host.strip()

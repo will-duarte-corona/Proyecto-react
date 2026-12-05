@@ -78,7 +78,8 @@ export async function logout() {
 }
 
 export function obtenerFaltas(usuario) {
-  return solicitarApi(`faltas/?usuario=${encodeURIComponent(usuario)}`);
+  const filtro = usuario ? `?usuario=${encodeURIComponent(usuario)}` : "";
+  return solicitarApi(`faltas/${filtro}`);
 }
 
 export function crearFaltaApi(falta) {
@@ -91,6 +92,34 @@ export function aceptarFaltaApi(id) {
 
 export function rechazarFaltaApi(id) {
   return solicitarApi(`faltas/${encodeURIComponent(id)}/rechazar/`, { method: "POST", body: {} });
+}
+
+export function eliminarFaltaApi(id) {
+  return solicitarApi(`faltas/${encodeURIComponent(id)}/`, { method: "DELETE" });
+}
+
+export function obtenerListaCompra() {
+  return solicitarApi("lista-compra/");
+}
+
+export function crearProductoCompra(nombre) {
+  return solicitarApi("lista-compra/", { method: "POST", body: { nombre } });
+}
+
+export function eliminarProductoCompra(id) {
+  return solicitarApi(`lista-compra/${encodeURIComponent(id)}/`, { method: "DELETE" });
+}
+
+export function obtenerClavePush() {
+  return solicitarApi("push/public-key/", { authenticated: false });
+}
+
+export function guardarSuscripcionPush(subscription) {
+  return solicitarApi("push/subscription/", { method: "POST", body: subscription.toJSON() });
+}
+
+export function eliminarSuscripcionPush(endpoint) {
+  return solicitarApi("push/subscription/", { method: "DELETE", body: { endpoint } });
 }
 
 export function obtenerUsuariosBloqueados() {

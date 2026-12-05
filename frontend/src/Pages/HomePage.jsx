@@ -2,7 +2,11 @@ import { useState } from "react";
 import { AñadirFaltas } from "../Componentes/AñadirFaltas";
 import "./HomePage.css";
 
-export function HomePage({ usuario: usuarioAutenticado }) {
+export function HomePage({
+  usuario: usuarioAutenticado,
+  avisoPendientesCerrado,
+  onCerrarAvisoPendientes,
+}) {
   const [usuario, setUsuario] = useState(usuarioAutenticado);
 
   return (
@@ -11,6 +15,8 @@ export function HomePage({ usuario: usuarioAutenticado }) {
         <AñadirFaltas
           usuario={usuario}
           usuarioAutenticado={usuarioAutenticado}
+          avisoPendientesCerrado={avisoPendientesCerrado}
+          onCerrarAvisoPendientes={onCerrarAvisoPendientes}
           onCambiarUsuario={setUsuario}
         />
       </div>
